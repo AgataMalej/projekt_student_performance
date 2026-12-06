@@ -3,8 +3,14 @@ title: "RAPORT"
 output: html_document
 ---
 ```{r}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(naniar)
 dane <- read.csv("StudentPerformanceFactors.csv")
 View(dane)
+```
+
+```{r}
+dane <- read.csv("StudentPerformanceFactors.csv")
 
 for (kolumna in names(dane)) {
   if (is.character(dane[[kolumna]])) {
@@ -14,16 +20,14 @@ for (kolumna in names(dane)) {
 }
 
 colSums(is.na(dane))
-naniar::gg_miss_var(dane)
-
 gg_miss_var(dane)
 ```
 
 ```{r}
 vis_miss(dane)
-
-gg_miss_fct(x=dane, fct = Gender)
+gg_miss_fct(x = dane, fct = Gender)
 ```
+
 ```{r}
 library(tidyverse)
 dane %>%
@@ -39,3 +43,398 @@ gg_miss_span(dane,
              facet = Learning_Disabilities)
 ```
 
+```{r}
+
+if ("package:naniar" %in% search()) detach("package:naniar", unload = TRUE)
+if ("package:viridis" %in% search()) detach("package:viridis", unload = TRUE)
+unloadNamespace("naniar")
+unloadNamespace("viridis")
+install.packages("ggplot2")
+```
+
+```{r}
+library(ggplot2)
+ggplot(dane, aes(Hours_Studied, Exam_Score)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm") +
+  theme_minimal()
+```
+```{r}
+ggplot(dane, aes(Attendance, Exam_Score)) + geom_point(alpha = 0.25) + geom_smooth(method = "lm") + theme_minimal()
+```
+```{r}
+ggplot(dane, aes(Hours_Studied, Exam_Score, color = Peer_Influence)) + geom_point(alpha = 0.2) + geom_smooth(method = "lm", se = FALSE) + theme_minimal()
+```
+```{r}
+ggplot(dane, aes(x = Hours_Studied, y = Exam_Score)) +
+  geom_point(alpha = 0.25) +
+  geom_smooth(method = "lm", se = FALSE) +
+  xlab("Godziny nauki") +
+  ylab("Wynik egzaminu") +
+  ggtitle("Wynik egzaminu a liczba godzin nauki") +
+  theme_minimal()
+```
+```{r}
+ggplot(dane, aes(x = Internet_Access, y = Exam_Score, fill = Internet_Access)) +
+  stat_summary(fun = mean, geom = "bar", show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "label", aes(label = round(..y.., 2)), vjust = -0.3, show.legend = FALSE) +
+  coord_cartesian(ylim = c(65, 68.5)) +
+  xlab("Dostęp do internetu") +
+  ylab("Średni wynik egzaminu") +
+  ggtitle("Średni wynik egzaminu a dostęp do internetu (zbliżenie)") +
+  theme_minimal()
+```
+```{r}
+ggplot(dane, aes(x = Hours_Studied, y = Exam_Score)) +
+  stat_summary(fun = mean, geom = "line", color = "steelblue", linewidth = 1) +
+  stat_summary(fun = mean, geom = "point", color = "steelblue", size = 2) +
+  xlab("Godziny nauki") +
+  ylab("Średni wynik egzaminu") +
+  ggtitle("Średni wynik egzaminu a liczba godzin nauki") +
+  theme_minimal()
+```
+```{r}
+ggplot(dane, aes(x = Attendance, y = Exam_Score, color = Parental_Involvement)) +
+  geom_point(alpha = 0.25, show.legend = FALSE) +
+  geom_smooth(method = "lm", color = "black", se = FALSE) +
+  facet_wrap(~Parental_Involvement) +
+  xlab("Frekwencja (%)") +
+  ylab("Wynik egzaminu") +
+  ggtitle("Wpływ frekwencji na wynik wg zaangażowania rodziców") +
+  theme_minimal()
+```
+```{r}
+ggplot(dane, aes(x = Hours_Studied, y = Exam_Score)) +
+  geom_point(alpha = 0.25) +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~Parental_Involvement) +
+  xlab("Godziny nauki") +
+  ylab("Wynik egzaminu") +
+  ggtitle("Wynik a godziny nauki wg zaangażowania rodziców") +
+  theme_minimal()
+```
+```{r}
+ggplot(dane, aes(x = Parental_Involvement, y = Exam_Score, fill = Parental_Involvement)) +
+  geom_boxplot(show.legend = FALSE) +
+  xlab("Zaangażowanie rodziców") +
+  ylab("Wynik egzaminu") +
+  ggtitle("Rozkład wyników egzaminu wg zaangażowania rodziców") +
+  theme_minimal()
+```
+```{r}
+ggplot(dane, aes(x = Motivation_Level, y = Exam_Score, fill = Motivation_Level)) +
+  geom_boxplot(show.legend = FALSE) +
+  facet_wrap(~School_Type) +
+  xlab("Poziom motywacji") +
+  ylab("Wynik egzaminu") +
+  ggtitle("Wynik egzaminu wg motywacji z podziałem na typ szkoły") +
+  theme_minimal()
+```
+```{r}
+par(bg = "#12131A", fg = "white", col.axis = "gray75", col.lab = "white", col.main = "white")
+
+plot(dane$Hours_Studied, dane$Exam_Score,
+     pch = 21, cex = 0.9,
+     bg = adjustcolor("#00F5D4", alpha.f = 0.45),
+     col = "#00F5D4",
+     xlab = "Godziny nauki", ylab = "Wynik egzaminu",
+     main = "Wynik egzaminu a godziny nauki")
+grid(col = "gray28", lty = 2)
+points(dane$Hours_Studied, dane$Exam_Score,
+       pch = 21, cex = 0.9,
+       bg = adjustcolor("#00F5D4", alpha.f = 0.45),
+       col = "#00F5D4")
+abline(lm(Exam_Score ~ Hours_Studied, data = dane), col = "#FF2A85", lwd = 3)
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black")
+
+```
+```{r}
+sr_mot <- sort(tapply(dane$Exam_Score, dane$Motivation_Level, mean))
+kolory <- c("#7209B7", "#F72585", "#4CC9F0")
+
+par(mar = c(5, 5, 4, 2))
+bp <- barplot(sr_mot,
+              col = kolory,
+              border = "#1B1B1B", lwd = 2,
+              ylim = c(64, 69), xpd = FALSE,
+              xlab = "Poziom motywacji", ylab = "Średni wynik egzaminu",
+              main = "Średni wynik wg poziomu motywacji",
+              cex.names = 1.1, font.lab = 2)
+grid(nx = NA, ny = NULL, col = "gray82", lty = 1)
+barplot(sr_mot, col = kolory, border = "#1B1B1B", lwd = 2,
+        ylim = c(64, 69), xpd = FALSE, add = TRUE, axes = FALSE, names.arg = FALSE)
+text(bp, sr_mot + 0.35, labels = sprintf("%.2f pkt", sr_mot),
+     col = "#111111", font = 2, cex = 1.05)
+par(mar = c(5.1, 4.1, 4.1, 2.1))
+```
+```{r}
+d_low  <- density(dane$Exam_Score[dane$Family_Income == "Low"], na.rm = TRUE)
+d_med  <- density(dane$Exam_Score[dane$Family_Income == "Medium"], na.rm = TRUE)
+d_high <- density(dane$Exam_Score[dane$Family_Income == "High"], na.rm = TRUE)
+
+plot(d_high, xlim = c(55, 85), ylim = c(0, max(d_low$y, d_med$y, d_high$y) * 1.1),
+     main = "Gęstość wyników egzaminu wg dochodu rodziny",
+     xlab = "Wynik egzaminu", ylab = "Gęstość", col = "#00BBF9", lwd = 2.5)
+grid(col = "gray90", lty = 2)
+
+polygon(d_low,  col = adjustcolor("#FF006E", alpha.f = 0.35), border = "#FF006E", lwd = 2)
+polygon(d_med,  col = adjustcolor("#FFBE0B", alpha.f = 0.35), border = "#E09F00", lwd = 2)
+polygon(d_high, col = adjustcolor("#00BBF9", alpha.f = 0.35), border = "#0096C7", lwd = 2)
+
+legend("topright",
+       legend = c("Low", "Medium", "High"),
+       fill = c(adjustcolor("#FF006E", 0.35), adjustcolor("#FFBE0B", 0.35), adjustcolor("#00BBF9", 0.35)),
+       border = c("#FF006E", "#E09F00", "#0096C7"),
+       bty = "n", cex = 0.95)
+```
+```{r}
+par(bg = "#0D1117", fg = "#E6EDF3", col.axis = "#8B949E", col.lab = "#E6EDF3", col.main = "#FFFFFF")
+
+pal_pts <- hcl.colors(100, "Plasma")
+idx <- as.numeric(cut(dane$Exam_Score, breaks = 100, labels = FALSE))
+
+plot(dane$Attendance, dane$Exam_Score,
+     pch = 16, cex = 0.85,
+     col = adjustcolor(pal_pts[idx], alpha.f = 0.7),
+     xlab = "Frekwencja (%)", ylab = "Wynik egzaminu",
+     main = "Frekwencja a wynik egzaminu (paleta Plasma)")
+grid(col = "#21262D", lty = 2)
+points(dane$Attendance, dane$Exam_Score,
+       pch = 16, cex = 0.85,
+       col = adjustcolor(pal_pts[idx], alpha.f = 0.7))
+abline(lm(Exam_Score ~ Attendance, data = dane), col = "#58A6FF", lwd = 3)
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black")
+```
+```{r}
+dane_b <- dane[!is.na(dane$Hours_Studied) & !is.na(dane$Attendance) & !is.na(dane$Exam_Score), ]
+dane_b$Att_grp <- cut(dane_b$Attendance, breaks = c(50, 70, 80, 90, 100),
+                      labels = c("50-70%", "71-80%", "81-90%", "91-100%"))
+
+agg <- aggregate(Exam_Score ~ Hours_Studied + Att_grp, data = dane_b, FUN = mean)
+agg <- agg[!is.na(agg$Exam_Score), ]
+
+pal <- hcl.colors(100, "Plasma")
+idx <- as.numeric(cut(agg$Exam_Score, breaks = 100, labels = FALSE))
+rozmiar <- scales::rescale(agg$Exam_Score, to = c(1.2, 4.5))
+
+par(bg = "#10141D", fg = "white", col.axis = "gray75", col.lab = "white", col.main = "white")
+plot(agg$Hours_Studied, as.numeric(agg$Att_grp),
+     yaxt = "n", pch = 21, cex = rozmiar,
+     bg = adjustcolor(pal[idx], alpha.f = 0.8),
+     col = "white", lwd = 1.2,
+     xlab = "Godziny nauki", ylab = "Grupa frekwencji",
+     main = "Bąbelki średniego wyniku egzaminu (wielkość i kolor = średnia)")
+axis(2, at = 1:4, labels = levels(agg$Att_grp), las = 1)
+grid(col = "gray25", lty = 2)
+points(agg$Hours_Studied, as.numeric(agg$Att_grp),
+       pch = 21, cex = rozmiar,
+       bg = adjustcolor(pal[idx], alpha.f = 0.8),
+       col = "white", lwd = 1.2)
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black")
+```
+```{r}
+par(bg = "#11131C", fg = "white", col.axis = "gray75", col.lab = "white", col.main = "white")
+
+d_yes <- density(dane$Exam_Score[dane$Internet_Access == "Yes"], na.rm = TRUE)
+d_no  <- density(dane$Exam_Score[dane$Internet_Access == "No"], na.rm = TRUE)
+
+plot(d_yes, xlim = c(55, 85), ylim = c(0, max(d_yes$y, d_no$y) * 1.12),
+     col = "#00F5D4", lwd = 2.5,
+     xlab = "Wynik egzaminu", ylab = "Gęstość",
+     main = "Gęstość wyników: dostęp do internetu (Yes vs No)")
+grid(col = "#24293B", lty = 2)
+
+polygon(d_yes, col = adjustcolor("#00F5D4", alpha.f = 0.35), border = "#00F5D4", lwd = 2.5)
+polygon(d_no,  col = adjustcolor("#FF2A85", alpha.f = 0.35), border = "#FF2A85", lwd = 2.5)
+
+legend("topright", legend = c("Yes", "No"),
+       fill = c(adjustcolor("#00F5D4", 0.35), adjustcolor("#FF2A85", 0.35)),
+       border = c("#00F5D4", "#FF2A85"), text.col = "white", bty = "n")
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black")
+```
+```{r}
+par(bg = "#0E1118", fg = "white", col.axis = "gray75", col.lab = "white", col.main = "white", mar = c(5, 11, 4, 3))
+
+sr_ogl <- mean(dane$Exam_Score, na.rm = TRUE)
+roznice <- sort(tapply(dane$Exam_Score, dane$Motivation_Level, mean) - sr_ogl)
+bar_cols <- ifelse(roznice >= 0, "#00F5D4", "#FF2A85")
+
+bp <- barplot(roznice, horiz = TRUE, las = 1,
+              col = bar_cols, border = NA,
+              xlim = c(min(roznice) * 1.4, max(roznice) * 1.4),
+              xlab = "Różnica względem średniej ogólnej (pkt)",
+              main = "Odchylenie średniego wyniku od średniej ogólnej")
+abline(v = 0, col = "white", lwd = 2, lty = 2)
+text(roznice + ifelse(roznice >= 0, 0.04, -0.04), bp,
+     labels = sprintf("%+.2f", roznice),
+     adj = ifelse(roznice >= 0, 0, 1), col = "white", font = 2)
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black", mar = c(5.1, 4.1, 4.1, 2.1))
+```
+```{r}
+par(bg = "#11131C", fg = "white", col.axis = "white", col.lab = "white", col.main = "white", mar = c(2, 2, 4, 2))
+
+sr_sn <- tapply(dane$Exam_Score, dane$Sleep_Hours, mean)
+n_k <- length(sr_sn)
+katy <- seq(0, 2 * pi, length.out = n_k + 1)[-(n_k + 1)]
+dlug <- (sr_sn - min(sr_sn) + 0.5) * 1.2
+cols_w <- colorRampPalette(c("#00BBF9", "#00F5D4", "#FEE440", "#FF2A85"))(n_k)
+
+plot(c(-2, 2), c(-2, 2), type = "n", asp = 1, axes = FALSE,
+     xlab = "", ylab = "", main = "Promienisty wachlarz: godziny snu a wynik")
+symbols(c(0, 0, 0), c(0, 0, 0), circles = c(0.4, 1, 1.6), inches = FALSE, add = TRUE, fg = "#262B3D", lty = 2)
+
+for (i in seq_along(sr_sn)) {
+  x_end <- dlug[i] * cos(katy[i])
+  y_end <- dlug[i] * sin(katy[i])
+  segments(0, 0, x_end, y_end, col = cols_w[i], lwd = 5)
+  points(x_end, y_end, pch = 21, cex = 2.2, bg = cols_w[i], col = "white", lwd = 1.3)
+  text(x_end * 1.18, y_end * 1.18,
+       labels = paste0(names(sr_sn)[i], "h (", round(sr_sn[i], 1), ")"),
+       col = "white", cex = 0.85, font = 2)
+}
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black", mar = c(5.1, 4.1, 4.1, 2.1))
+```
+```{r}
+par(bg = "#11141D", fg = "white", col.axis = "white", col.lab = "white", col.main = "white", mar = c(5, 9, 4, 3))
+
+rodz <- levels(factor(dane$Parental_Involvement))
+doch <- levels(factor(dane$Family_Income))
+sr_mat <- tapply(dane$Exam_Score, list(dane$Parental_Involvement, dane$Family_Income), mean)
+n_mat  <- tapply(dane$Exam_Score, list(dane$Parental_Involvement, dane$Family_Income), length)
+
+pal_m <- hcl.colors(100, "Plasma")
+rng_s <- range(sr_mat, na.rm = TRUE)
+
+plot(c(0.5, length(doch) + 0.5), c(0.5, length(rodz) + 0.5),
+     type = "n", axes = FALSE,
+     xlab = "Dochód rodziny", ylab = "",
+     main = "Mozaika: kolor = średni wynik, rozmiar = liczebność")
+axis(1, at = seq_along(doch), labels = doch, font = 2)
+axis(2, at = seq_along(rodz), labels = rodz, las = 1, font = 2)
+
+for (i in seq_along(rodz)) {
+  for (j in seq_along(doch)) {
+    val <- sr_mat[rodz[i], doch[j]]
+    cnt <- n_mat[rodz[i], doch[j]]
+    idx_c <- max(1, min(100, round((val - rng_s[1]) / (rng_s[2] - rng_s[1]) * 99) + 1))
+    pol_w <- 0.25 + 0.22 * (cnt / max(n_mat, na.rm = TRUE))
+    rect(j - pol_w, i - pol_w, j + pol_w, i + pol_w,
+         col = pal_m[idx_c], border = "white", lwd = 2)
+    text(j, i, labels = sprintf("%.1f\n(n=%d)", val, cnt), col = "white", cex = 0.8, font = 2)
+  }
+}
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black", mar = c(5.1, 4.1, 4.1, 2.1))
+```
+```{r}
+par(bg = "#0E1117", fg = "white", col.axis = "white", col.lab = "white", col.main = "white", mar = c(5, 10, 4, 3))
+
+grp <- levels(factor(dane$Parental_Involvement))
+udzial <- sapply(grp, function(g) {
+  sub <- dane$Exam_Score[dane$Parental_Involvement == g]
+  mean(sub >= 70, na.rm = TRUE) * 100
+})
+ord <- order(udzial)
+grp <- grp[ord]
+udzial <- udzial[ord]
+cols_p <- c("#FF2A85", "#FEE440", "#00F5D4")
+
+plot(c(0, 100), c(0.4, length(grp) + 0.6), type = "n", yaxt = "n",
+     xlab = "Udział uczniów z wynikiem >= 70 pkt (%)", ylab = "",
+     main = "Pasek wyników >= 70 pkt wg zaangażowania rodziców")
+axis(2, at = seq_along(grp), labels = grp, las = 1, font = 2)
+grid(nx = NULL, ny = NA, col = "#202636", lty = 2)
+
+for (i in seq_along(grp)) {
+  rect(0, i - 0.28, 100, i + 0.28, col = "#1B2030", border = "#323A52", lwd = 1.5)
+  rect(0, i - 0.28, udzial[i], i + 0.28, col = cols_p[i], border = NA)
+  text(udzial[i] + 2, i, labels = sprintf("%.1f%%", udzial[i]), adj = 0, col = "white", font = 2)
+}
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black", mar = c(5.1, 4.1, 4.1, 2.1))
+```
+```{r}
+par(bg = "#0D1017", fg = "white", col.axis = "white", col.lab = "white", col.main = "white", mar = c(5, 11, 4, 3))
+
+kat <- c("Parental_Involvement", "Motivation_Level", "Family_Income", "Access_to_Resources")
+etyk <- c("Zaangażowanie rodziców", "Poziom motywacji", "Dochód rodziny", "Dostęp do zasobów")
+
+pub_val <- sapply(kat, function(k) mean(dane$Exam_Score[dane$School_Type == "Public" & dane[[k]] == "High"], na.rm = TRUE))
+prv_val <- sapply(kat, function(k) mean(dane$Exam_Score[dane$School_Type == "Private" & dane[[k]] == "High"], na.rm = TRUE))
+
+y_pos <- seq_along(kat)
+plot(c(pub_val, prv_val), rep(y_pos, 2), type = "n",
+     xlim = c(67.5, 70.5), ylim = c(0.5, length(kat) + 0.5),
+     yaxt = "n", xlab = "Średni wynik (dla poziomu High)", ylab = "",
+     main = "Hantle: Public vs Private (grupa High)")
+axis(2, at = y_pos, labels = etyk, las = 1, font = 2)
+grid(nx = NULL, ny = NA, col = "#21273A", lty = 2)
+
+segments(pub_val, y_pos, prv_val, y_pos, col = "#FEE440", lwd = 4)
+points(pub_val, y_pos, pch = 21, cex = 2.2, bg = "#00BBF9", col = "white", lwd = 1.4)
+points(prv_val, y_pos, pch = 21, cex = 2.2, bg = "#FF2A85", col = "white", lwd = 1.4)
+
+legend("bottomright", legend = c("Public", "Private"), pch = 21,
+       pt.bg = c("#00BBF9", "#FF2A85"), col = "white", text.col = "white", bty = "n")
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black", mar = c(5.1, 4.1, 4.1, 2.1))
+```
+
+```{r}
+par(bg = "#0D1017", fg = "white", col.axis = "white", col.lab = "white", col.main = "white", mar = c(2, 2, 4, 2))
+
+sr_inc <- tapply(dane$Exam_Score, dane$Family_Income, mean)
+n_i <- length(sr_inc)
+kat_luk <- seq(pi, 0, length.out = n_i)
+dl_luk <- (sr_inc - min(sr_inc) + 0.5) * 1.3
+cols_luk <- c("#FF2A85", "#FEE440", "#00F5D4")
+
+plot(c(-2.4, 2.4), c(-0.3, 2.3), type = "n", asp = 1, axes = FALSE,
+     xlab = "", ylab = "", main = "Łuk średniego wyniku wg dochodu rodziny")
+
+for (r_luk in c(0.8, 1.4, 2.0)) {
+  th <- seq(pi, 0, length.out = 100)
+  lines(r_luk * cos(th), r_luk * sin(th), col = "#242A3E", lty = 2)
+}
+
+for (i in seq_len(n_i)) {
+  x_k <- dl_luk[i] * cos(kat_luk[i])
+  y_k <- dl_luk[i] * sin(kat_luk[i])
+  lines(c(0, x_k), c(0, y_k), col = cols_luk[i], lwd = 5)
+  points(x_k, y_k, pch = 21, cex = 2.4, bg = cols_luk[i], col = "white", lwd = 1.5)
+  text(x_k * 1.18, y_k * 1.18 + 0.08,
+       labels = paste0(names(sr_inc)[i], "\n", round(sr_inc[i], 2)),
+       col = "white", cex = 0.9, font = 2)
+}
+points(0, 0, pch = 16, cex = 1.4, col = "white")
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black", mar = c(5.1, 4.1, 4.1, 2.1))
+
+
+```
+
+```{r}
+par(bg = "#0D1017", fg = "white", col.axis = "gray75", col.lab = "white", col.main = "white")
+
+sr_s <- tapply(dane$Exam_Score, dane$Sleep_Hours, mean)
+x_s  <- as.numeric(names(sr_s))
+y_dno <- 65.5
+
+plot(x_s, sr_s, type = "n", ylim = c(y_dno, max(sr_s) + 0.6),
+     xlab = "Godziny snu", ylab = "Średni wynik egzaminu",
+     main = "Neonowy obszar średniego wyniku wg godzin snu")
+grid(col = "#22273A", lty = 2)
+
+polygon(c(x_s, rev(x_s)), c(rep(y_dno, length(x_s)), rev(sr_s)),
+        col = adjustcolor("#00BBF9", alpha.f = 0.28), border = NA)
+lines(x_s, sr_s, col = "#00F5D4", lwd = 3)
+points(x_s, sr_s, pch = 21, cex = 2, bg = "#FF2A85", col = "white", lwd = 1.5)
+text(x_s, sr_s + 0.22, labels = round(sr_s, 1), col = "white", cex = 0.85, font = 2)
+
+par(bg = "white", fg = "black", col.axis = "black", col.lab = "black", col.main = "black")
+```
